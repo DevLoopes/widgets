@@ -1,0 +1,106 @@
+;; --- Listeners & Polls ---
+(deflisten song_title :initial "No Music"
+  "playerctl metadata --format '{{title}}' --follow || echo 'No Music'")
+
+(deflisten song_artist :initial "Offline"
+  "playerctl metadata --format '{{artist}}' --follow || echo 'Offline'")
+
+(deflisten player_status :initial "Stopped"
+  "playerctl metadata --format '{{status}}' --follow || echo 'Stopped'")
+
+(defpoll song_length_s :interval "1s"
+  "playerctl metadata mpris:length | awk '{print $1 / 1000000}' || echo 100")
+
+(defpoll song_position_s :interval "1s" 
+  "playerctl position || echo 0")
+
+(defpoll formatted_position :interval "1s" 
+  "playerctl position -f '{{duration(position)}}' || echo '0:00'")
+
+(defpoll cover_art_path :interval "2s" 
+  "$HOME/.config/eww/scripts/cover.sh")
+
+;; --- Volume Polls ---
+(defpoll volume_percent :interval "0.5s" 
+  "$HOME/.config/eww/scripts/volume.sh get")
+
+(defpoll volume_mute :interval "0.5s" 
+  "pamixer --get-mute")
+
+(defpoll volume_icon :interval "0.5s"
+  "~/.config/eww/scripts/volume.sh icon")
+
+;; Cava runs as a persistent listener, which is correct.
+(deflisten cava :initial "" "bash $HOME/.config/eww/scripts/cava.sh")
+
+;; --- Widget Definition ---
+(defwidget music-widget []
+  (box :class "music-widget" :orientation "h" :space-evenly false
+    (box :class "cover-art" :style "background-image: url('${cover_art_path}');")
+    (box :class "music-info" :orientation "v" :space-evenly false :hexpand true
+      (label :class "song-title" :text song_title :limit-width 20 :show-truncated true)
+      (label :class "artist" :text song_artist :limit-width 20 :show-truncated true)
+      
+      (box :class "controls" :orientation "h" :halign "center" :spacing 20
+        (button :onclick "playerctl previous" "󰒮")
+        (button :onclick "playerctl play-pause" {player_status == "Playing" ? "󰏤" : "󰐊"})
+        (button :onclick "playerctl next" "󰒭")
+      )
+      
+      (box :class "progress-container" :orientation "h" :space-evenly false
+        (label :class "position" :text formatted_position)
+        (scale :class "progress-bar"
+              :hexpand true
+              :min 0 
+              :max song_length_s 
+              :value song_position_s 
+              :onchange "playerctl position {}"
+        )
+      )
+
+      (label :class "cava-visualizer" :text cava :halign "center")
+    )
+    
+    (box :class "volume_bar" 
+         :orientation "v" 
+         :spacing 20 
+         :space-evenly false 
+         :vexpand false
+         :vexpand true
+      
+      (button
+        :onclick "$HOME/.config/eww/scripts/volume.sh mute"
+        :style "color: ${volume_mute == 'true' ? '#ff00ff' : '#00ffff'};"
+        :class "vol_icon"
+        volume_icon
+      )
+
+      (scale :flipped true 
+              :orientation "v" 
+              :max 100 
+              :min 0
+              :vexpand true
+              :value {volume_percent}
+              :onchange "$HOME/.config/eww/scripts/volume.sh set {}"
+      )
+    )
+  )
+)
+
+;; --- Window Definition ---
+(defwindow music_window
+  :monitor 0
+  :geometry (
+    geometry :x "5px" 
+             :y "5px" 
+             :width "440px" 
+             :height "120px"
+             :anchor "top left")
+  :stacking "bg"
+  :reserve (struts :distance "0px" :side "top")
+  :windowtype "desktop"
+  :wm-ignore true
+  :exclusive false
+  :focusable false
+  (music-widget)
+)
