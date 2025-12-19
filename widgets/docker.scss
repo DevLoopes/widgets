@@ -1,0 +1,92 @@
+// Variáveis Locais (Escopo do Módulo Docker)
+$docker-bg: #1e1e2e;
+$docker-card-bg: #313244;
+$docker-text: #cdd6f4;
+$docker-green: #a6e3a1;
+$docker-red: #f38ba8;
+$docker-yellow: #f9e2af;
+$docker-border: #45475a;
+
+// Namespace Raiz - Isola o widget do resto do sistema
+.docker-manager {
+  background-color: $docker-bg;
+  border-radius: 12px;
+  padding: 15px;
+  color: $docker-text;
+  font-family: 'JetBrains Mono', sans-serif; // Fonte monospaced ajuda na leitura de portas
+
+  // Cabeçalho
+  &__header {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+    border-bottom: 1px solid $docker-border;
+    padding-bottom: 10px;
+    color: #89b4fa;
+  }
+
+  // Card do Container individual
+  &__card {
+    background-color: $docker-card-bg;
+    border-radius: 8px;
+    padding: 10px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+
+    // Modificador de estado: Rodando
+    &.running {
+      border-left: 4px solid $docker-green;
+    }
+
+    // Modificador de estado: Parado
+    &.stopped {
+      border-left: 4px solid $docker-border;
+      opacity: 0.7;
+    }
+  }
+
+  // Nome do Container
+  &__name {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  // Ícone de status (bolinha)
+  &__status-icon {
+    font-size: 0.8rem;
+    
+    // Aninhamento condicional baseado no pai
+    .running & { color: $docker-green; text-shadow: 0 0 5px $docker-green; }
+    .stopped & { color: $docker-border; }
+  }
+
+  // Texto das portas
+  &__ports {
+    font-size: 0.8rem;
+    color: $docker-yellow;
+    margin-top: 4px;
+    margin-bottom: 8px;
+  }
+
+  // Área de botões de controle
+  &__controls {
+    margin-top: 5px;
+    
+    button {
+      padding: 4px 0;
+      border-radius: 4px;
+      border: none;
+      transition: background 0.2s;
+      
+      &:hover {
+        background-color: lighten($docker-card-bg, 10%);
+        // cursor: pointer;
+      }
+    }
+
+    // Estilos específicos dos botões
+    .btn-start { color: $docker-green; background-color: rgba($docker-green, 0.1); }
+    .btn-stop { color: $docker-red; background-color: rgba($docker-red, 0.1); }
+    .btn-restart { color: #89dceb; background-color: rgba(#89dceb, 0.1); }
+  }
+}

@@ -1,0 +1,69 @@
+;; Variável que busca o JSON do script
+(defpoll docker_data :interval "2s" "scripts/docker_info.sh")
+
+;; Definição da Janela
+(defwindow docker_dashboard
+  :monitor 0
+  :geometry (geometry :x "1%"
+                      :y "1%"
+                      :width "300px"
+                      :height "400px"
+                      :anchor "top right")
+  :stacking "bg"
+  (docker_widget_layout))
+
+;; O Widget Principal
+(defwidget docker_widget_layout []
+  (box :class "docker-manager" ;; CLASS RAIZ (Namespace)
+       :orientation "v"
+       :space-evenly false
+    
+    ;; Cabeçalho
+    (box :class "docker-manager__header"
+         :space-evenly true
+      (label :text " Docker Dashboard" :halign "center"))
+
+    ;; Lista de Containers (Scrollavel)
+    (scroll :hscroll false :vscroll true :height 350
+      (box :orientation "v" :spacing 10 :space-evenly false
+        (for container in docker_data
+          (box :class "docker-manager__card ${container.state == 'running' ? 'running' : 'stopped'}"
+               :orientation "v"
+               :space-evenly false
+               :spacing 5
+            
+            ;; Linha 1: Nome e Icone de Status
+            (box :orientation "h" :space-evenly true
+              (label :class "docker-manager__name" 
+                     :text "${container.name}" 
+                     :limit-width 20 
+                     :halign "start")
+              (box :halign "end"
+                   :class "docker-manager__status-icon"
+                   (label :text "${container.state == 'running' ? '●' : '○'}")))
+
+            ;; Linha 2: Portas (se houver)
+            (box :orientation "h" 
+                 :visible {container.ports != ""}
+              (label :class "docker-manager__ports" 
+                     :text " ${container.ports}" 
+                     :limit-width 25))
+
+            ;; Linha 3: Controles (Start/Stop/Restart)
+            (box :class "docker-manager__controls" 
+                 :orientation "h" 
+                 :space-evenly true
+              (button :class "btn-start" 
+                      :onclick "docker start ${container.id}" 
+                      :visible {container.state != "running"} "")
+              (button :class "btn-stop" 
+                      :onclick "docker stop ${container.id}" 
+                      :visible {container.state == "running"} "")
+              (button :class "btn-restart" 
+                      :onclick "docker restart ${container.id}" ""))
+          )
+        )
+      )
+    )
+  )
+)

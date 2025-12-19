@@ -1,5 +1,3 @@
 // eww.scss (Principal)
-
-// Importa o estilo do player
-@import "widgets/music"; 
-// Nota: no SCSS não precisa colocar a extensão .scss no final
+@import "widgets/music";
+@import "widgets/docker";

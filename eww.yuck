@@ -2,4 +2,5 @@
 
 ;; Aqui você importa seus widgets separados
 (include "./widgets/music.yuck")
+(include "./widgets/docker.yuck")
 ;; (include "./widgets/calendar.yuck") ;; Futuramente...
