@@ -90,3 +90,13 @@ $docker-border: #45475a;
     .btn-restart { color: #89dceb; background-color: rgba(#89dceb, 0.1); }
   }
 }
+
+.info-dashboard {
+    padding: 20px; // Adicione 'px'
+    border-radius: 12px; // Adicione 'px'
+    
+    &__header {
+      padding-bottom: 15px; // Adicione 'px'
+      margin-bottom: 5px;   // Adicione 'px'
+  }
+}

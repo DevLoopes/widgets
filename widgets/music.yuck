@@ -48,7 +48,7 @@
       )
       
       (box :class "progress-container" :orientation "h" :space-evenly false
-        (label :class "position" :text formatted_position)
+        (label :class "position" ) ;; :text formatted_position
         (scale :class "progress-bar"
               :hexpand true
               :min 0 
@@ -91,8 +91,8 @@
 (defwindow music_window
   :monitor 0
   :geometry (
-    geometry :x "5px" 
-             :y "5px" 
+    geometry :x "1%" 
+             :y "1%" 
              :width "440px" 
              :height "120px"
              :anchor "top left")

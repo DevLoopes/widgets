@@ -1,6 +1,6 @@
 ;; eww.yuck (Principal)
-
 ;; Aqui você importa seus widgets separados
+(include "./widgets/fetch.yuck")
 (include "./widgets/music.yuck")
 (include "./widgets/docker.yuck")
-;; (include "./widgets/calendar.yuck") ;; Futuramente...
+(include "./widgets/calendar.yuck")

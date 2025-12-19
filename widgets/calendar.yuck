@@ -1,0 +1,38 @@
+;; Variáveis
+(defpoll weather_data :interval "30m" "scripts/get_weather.sh")
+(defvar note_input_value "") ;; Variável para limpar o input após envio
+
+;; Definição da Janela
+(defwindow calendar_dashboard
+  :monitor 0
+  :geometry (geometry :x "1%"
+                      :y "2%" ;; Posicionado abaixo do docker (ajuste conforme tela)
+                      :width "200px"
+                      :height "200px"
+                      :anchor "bottom right")
+  :stacking "bg"
+  :reserve (struts :distance "0px" :side "top")
+  :windowtype "desktop"
+  :wm-ignore true
+  :exclusive false
+  :focusable false
+  (info_widget_layout)
+)
+
+;; O Widget Principal
+(defwidget info_widget_layout []
+  (box :class "info-dashboard" ;; NAMESPACE RAIZ
+       :orientation "v"
+       :space-evenly false
+       :spacing 10
+
+    ;; 2. Calendário Nativo
+    (box :class "info-dashboard__calendar-container"
+      (calendar :class "styled-calendar" 
+                :show-details true 
+                :show-heading true 
+                :show-day-names true
+      )
+    )
+  )
+)

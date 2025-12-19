@@ -1,0 +1,92 @@
+// Variáveis Locais (Escopo Info Dashboard)
+$info-bg-glass: rgba(30, 30, 46, 0.85); // 85% de opacidade, cor base escura
+$info-accent: #cba6f7; // Roxo suave
+$info-text: #cdd6f4;
+$info-subtext: #a6adc8;
+$info-input-bg: rgba(0, 0, 0, 0.3);
+
+// Namespace Raiz
+.info-dashboard {
+  background-color: $info-bg-glass;
+  border-radius: 5%;
+  padding: 10px;
+  color: $info-text;
+  font-family: 'JetBrains Mono', sans-serif;
+  
+  // Se o seu compositor (picom/hyprland) suportar blur:
+  // backdrop-filter: blur(10px); 
+
+  // --- Cabeçalho (Clima/Data) ---
+  &__header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 15px;
+    margin-bottom: 5px;
+
+    .weather-box {
+      .icon { font-size: 2rem; color: #f9e2af; } // Amarelo para sol/icones
+      .temp { font-size: 1.2rem; font-weight: bold; }
+      .desc { font-size: 0.8rem; color: $info-subtext; margin-top: 2px;}
+    }
+
+    .date-box {
+      .big-day { font-size: 2.5rem; font-weight: 800; color: $info-accent; }
+      .month { font-size: 1rem; letter-spacing: 2px; } // ..text-transform: uppercase;
+    }
+  }
+
+  // --- Estilização do Widget de Calendário Nativo ---
+  // O Eww expõe classes internas do GTK Calendar, precisamos hackear um pouco
+  &__calendar-container {
+    padding: 10px 0;
+    
+    .styled-calendar {
+      color: $info-text;
+      background-color: transparent; // Importante para manter a opacidade do pai
+      
+      // Cabeçalho do mês
+      // :header {
+      //   color: $info-accent;
+      //   font-weight: bold;
+      // }
+
+      // Dias selecionados ou atuais
+      :selected {
+        background-color: $info-accent;
+        color: #1e1e2e;
+        border-radius: 50%;
+      }
+      
+      // Highlight do dia de hoje (se diferente da seleção)
+      .highlight {
+        color: #fab387; // Laranja
+        font-weight: bold;
+      }
+    }
+  }
+
+  // --- Área de Input (Notas) ---
+  &__input-area {
+    margin-top: 10px;
+    
+    .input-label {
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+      color: $info-subtext;
+    }
+
+    .note-input {
+      background-color: $info-input-bg;
+      border: 1px solid rgba($info-accent, 0.3);
+      border-radius: 8px;
+      padding: 8px;
+      color: white;
+      caret-color: $info-accent; // Cor do cursor piscando
+      transition: border-color 0.2s;
+
+      &:focus {
+        border-color: $info-accent;
+        box-shadow: 0 0 5px rgba($info-accent, 0.2);
+      }
+    }
+  }
+}

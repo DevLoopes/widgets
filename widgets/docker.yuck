@@ -21,7 +21,7 @@
     ;; Cabeçalho
     (box :class "docker-manager__header"
          :space-evenly true
-      (label :text " Docker Dashboard" :halign "center"))
+      (label :text "  Docker Dashboard" :halign "center"))
 
     ;; Lista de Containers (Scrollavel)
     (scroll :hscroll false :vscroll true :height 350

@@ -1,0 +1,81 @@
+y;; --- VARIÁVEIS ---
+(defpoll os :interval "24h" "grep 'PRETTY_NAME' /etc/os-release | cut -d'\"' -f2 | sed 's/ Linux//'")
+(defpoll kernel :interval "24h" "uname -r | cut -d'-' -f1")
+(defpoll wm :interval "24h" "echo $XDG_CURRENT_DESKTOP")
+(defpoll shell :interval "24h" "echo $SHELL | awk -F/ '{print $NF}'")
+(defpoll packages :interval "1h" "pacman -Q | wc -l")
+(defpoll uptime :interval "60s" "uptime -p | sed 's/up //'")
+(defpoll cpu :interval "24h" "lscpu | grep 'Model name' | awk -F: '{print $2}' | sed 's/^ *//' | head -1 | cut -c1-25")
+(defpoll ram :interval "5s" "free -h | awk '/^Mem/ {print $3 \" / \" $2}'")
+
+(defwidget system_fetch_styled []
+  ;; CONTAINER PRINCIPAL (Estilo .fetch-container convertido)
+  (box :orientation "h" 
+       :space-evenly "false" 
+       :spacing 25
+       :style "background-color: #1e1e2e; border-radius: 20px; padding: 40px; border: 1px solid #45475a; font-family: 'JetBrains Mono Nerd Font';"
+
+    ;; --- COLUNA 2: INFORMAÇÕES AGRUPADAS ---
+    (box :orientation "v" :space-evenly "false" :spacing 20 :valign "center"
+
+      ;; GRUPO 1: SOFTWARE
+      (box :orientation "v" :space-evenly "false"
+        ;; Título Software (.group-title com cor Ciano)
+        (label :halign "start" :text "  SOFTWARE"
+               :style "color: #89dceb; font-weight: bold; font-size: 16px; margin-left: 10px; margin-bottom: 2px;")
+        
+        ;; Caixa Software (.info-group .software convertido)
+        (box :orientation "v" :space-evenly "false" :spacing 5
+             :style "border-left: 2px solid #f5c2e7; border-top: 2px solid #f5c2e7; border-bottom: 2px solid #f5c2e7; border-radius: 10px 0 0 10px; padding: 10px 15px; margin-left: 20px; color: #cdd6f4; font-size: 14px;"
+          (label :halign "start" :text "  OS: ${os}")
+          (label :halign "start" :text "  Shell: ${shell}")
+          (label :halign "start" :text "  WM: ${wm}")
+          (label :halign "start" :text "  Pkgs: ${packages}")
+        )
+      )
+
+      ;; GRUPO 2: HARDWARE
+      (box :orientation "v" :space-evenly "false"
+        ;; Título Hardware (.group-title com cor Rosa)
+        (label :halign "start" :text "  HARDWARE"
+               :style "color: #f5c2e7; font-weight: bold; font-size: 16px; margin-left: 10px; margin-bottom: 2px;")
+        
+        ;; Caixa Hardware (.info-group .hardware convertido)
+        (box :orientation "v" :space-evenly "false" :spacing 5
+             :style "border-left: 2px solid #89dceb; border-top: 2px solid #89dceb; border-bottom: 2px solid #89dceb; border-radius: 10px 0 0 10px; padding: 10px 15px; margin-left: 20px; color: #cdd6f4; font-size: 14px;"
+          (label :halign "start" :text "  CPU: ${cpu}...")
+          (label :halign "start" :text "  RAM: ${ram}")
+          (label :halign "start" :text "  Kernel: ${kernel}")
+          (label :halign "start" :text "  Uptime: ${uptime}")
+        )
+      )
+
+      ;; BOLINHAS DE CORES (Convertidas manualmente)
+      (box :orientation "h" :spacing 8 :halign "start" 
+           :style "margin-top: 10px; margin-left: 20px;"
+        (box :style "min-width: 15px; min-height: 15px; border-radius: 50%; background-color: #f38ba8;")
+        (box :style "min-width: 15px; min-height: 15px; border-radius: 50%; background-color: #a6e3a1;")
+        (box :style "min-width: 15px; min-height: 15px; border-radius: 50%; background-color: #f9e2af;")
+        (box :style "min-width: 15px; min-height: 15px; border-radius: 50%; background-color: #89b4fa;")
+        (box :style "min-width: 15px; min-height: 15px; border-radius: 50%; background-color: #cba6f7;")
+        (box :style "min-width: 15px; min-height: 15px; border-radius: 50%; background-color: #fab387;")
+      )
+    )
+  )
+)
+
+;; Janela
+(defwindow fetch_window
+  :monitor 0
+  :geometry (geometry :x "1%" 
+                      :y "2%"
+                      :width "380px" 
+                      :height "200px"
+                      :anchor "bottom left")
+  :stacking "bg"
+  :reserve (struts :distance "0px" :side "top")
+  :windowtype "desktop"
+  :wm-ignore false
+  :exclusive false
+  :focusable false
+  (system_fetch_styled))
